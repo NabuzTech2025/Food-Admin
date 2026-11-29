@@ -261,7 +261,7 @@ export default function CustomerPage() {
       </div>
 
       {/* ── Main Card ── */}
-      <div className="bg-white rounded-xl border border-border shadow-sm flex flex-col h-[calc(100vh-270px)] sm:h-[calc(100vh-220px)]">
+      <div className="bg-white rounded-xl border border-border shadow-sm flex flex-col h-[calc(100vh-270px-var(--switcher-h,0px))] sm:h-[calc(100vh-220px-var(--switcher-h,0px))]">
         {/* Header */}
         <div className="flex-shrink-0 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2">

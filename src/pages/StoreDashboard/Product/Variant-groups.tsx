@@ -162,7 +162,7 @@ function ProductGroupPage() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-xl border border-border shadow-sm flex flex-col h-[calc(100vh-80px)]">
+      <div className="bg-white rounded-xl border border-border shadow-sm flex flex-col h-[calc(100vh-80px-var(--switcher-h,0px))]">
         {/* ── Card Header ── */}
         <div className="flex-shrink-0 border-b border-border px-4 sm:px-5 py-4 flex flex-col gap-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
