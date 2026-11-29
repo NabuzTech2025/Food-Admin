@@ -35,7 +35,7 @@ function BookingLayout() {
     navItems.find((i) => pathname.endsWith(`/${i.to}`))?.name || "Bookings";
 
   return (
-    <div className="h-screen w-screen flex bg-off-bg overflow-hidden relative">
+    <div className="h-full w-full flex bg-off-bg overflow-hidden relative">
       {/* Sidebar — off-canvas drawer on mobile, static on lg+ */}
       <aside
         className={`fixed lg:static inset-y-0 left-0 w-64 z-40 shrink-0 bg-component-bg border-r border-border flex flex-col transition-transform duration-300 ease-in-out ${

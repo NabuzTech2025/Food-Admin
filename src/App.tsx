@@ -24,6 +24,8 @@ const NavigateSetter = () => {
 
 import { getSessionAdminToken } from "./utils/storage";
 import Tax from "./pages/StoreDashboard/Tax";
+import Offers from "./pages/StoreDashboard/Offers";
+import DashboardSwitcher from "./components/DashboardSwitcher";
 import Category from "./pages/StoreDashboard/Product/Category";
 import Product from "./pages/StoreDashboard/Product/Product";
 import Toppings from "./pages/StoreDashboard/Product/Toppings";
@@ -101,6 +103,20 @@ const ProtectedRoute = () => {
   return <Outlet />;
 };
 
+const bookingRoutes = (
+  <>
+    <Route index element={<Navigate to="dashboard" replace />} />
+    <Route path="dashboard" element={<BookingDashboard />} />
+    <Route path="create" element={<CreateBooking />} />
+    <Route path="bookings" element={<BookingsList />} />
+    <Route path="services" element={<BookingServices />} />
+    <Route path="resources" element={<BookingResources />} />
+    <Route path="blackouts" element={<BookingBlackouts />} />
+    <Route path="blocked-dates" element={<BookingBlockedDates />} />
+    <Route path="settings" element={<BookingSettings />} />
+  </>
+);
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -111,140 +127,159 @@ function App() {
           <Route path="/admin-login" element={<Login />} />
 
           <Route element={<ProtectedRoute />}>
-            {/* ─── Existing AdminLayout — completely unchanged ─── */}
-            <Route path="/" element={<AdminLayout />}>
-              <Route index path="dashboard" element={<Dashboard />} />
-              <Route path="tax" element={<Tax />} />
-              <Route path="product/category" element={<Category />} />
-              <Route path="product/products" element={<Product />} />
-              <Route path="coupons" element={<Coupons />} />
-              <Route path="product/toppings" element={<Toppings />} />
-              <Route
-                path="product/topping-groups"
-                element={<ToppingGroups />}
-              />
-              <Route path="product/group-item" element={<GroupItem />} />
-              <Route
-                path="product/variant-groups"
-                element={<VariantGroups />}
-              />
-              <Route path="allergy/add-allergy" element={<AddAllergy />} />
-              <Route path="allergy/item-allergy" element={<ItemAllergy />} />
-              <Route path="category" element={<Categories />} />
-              <Route path="store-timing" element={<StoreTiming />} />
-              <Route path="store-settings" element={<StoreSetting />} />
-              <Route path="theme-palette" element={<ThemePalette />} />
-              <Route path="announcements" element={<Announcements />} />
-              <Route path="discount" element={<Discount />} />
-              <Route path="postcode" element={<PostCode />} />
-              <Route path="delivery-zone" element={<DeliveryZone />} />
-              <Route path="delivery" element={<Delivery />} />
-              <Route path="device-status" element={<DeviceStatus />} />
-              <Route path="customer" element={<Customer />} />
-              <Route path="customer/:id" element={<CustomerDetail />} />
-              <Route path="inventory" element={<Inventory />} />
-              <Route path="orders" element={<OrderPage />} />
-              <Route path="reservations" element={<AdminReservation />} />
-              <Route path="change-password" element={<ChangePasswordPage />} />
-              <Route path="payment-settings" element={<PaymentSettings />} />
+            <Route element={<DashboardSwitcher />}>
+              {/* ─── Existing AdminLayout — completely unchanged ─── */}
+              <Route path="/" element={<AdminLayout />}>
+                <Route index path="dashboard" element={<Dashboard />} />
+                <Route path="tax" element={<Tax />} />
+                <Route path="product/category" element={<Category />} />
+                <Route path="product/products" element={<Product />} />
+                <Route path="coupons" element={<Coupons />} />
+                <Route path="offers" element={<Offers />} />
+                <Route path="product/toppings" element={<Toppings />} />
+                <Route
+                  path="product/topping-groups"
+                  element={<ToppingGroups />}
+                />
+                <Route path="product/group-item" element={<GroupItem />} />
+                <Route
+                  path="product/variant-groups"
+                  element={<VariantGroups />}
+                />
+                <Route path="allergy/add-allergy" element={<AddAllergy />} />
+                <Route path="allergy/item-allergy" element={<ItemAllergy />} />
+                <Route path="category" element={<Categories />} />
+                <Route path="store-timing" element={<StoreTiming />} />
+                <Route path="store-settings" element={<StoreSetting />} />
+                <Route path="theme-palette" element={<ThemePalette />} />
+                <Route path="announcements" element={<Announcements />} />
+                <Route path="discount" element={<Discount />} />
+                <Route path="postcode" element={<PostCode />} />
+                <Route path="delivery-zone" element={<DeliveryZone />} />
+                <Route path="delivery" element={<Delivery />} />
+                <Route path="device-status" element={<DeviceStatus />} />
+                <Route path="customer" element={<Customer />} />
+                <Route path="customer/:id" element={<CustomerDetail />} />
+                <Route path="inventory" element={<Inventory />} />
+                <Route path="orders" element={<OrderPage />} />
+                <Route path="reservations" element={<AdminReservation />} />
+                <Route
+                  path="change-password"
+                  element={<ChangePasswordPage />}
+                />
+                <Route path="payment-settings" element={<PaymentSettings />} />
 
-              {/* Super Admin Routes */}
-              <Route path="super/store-details" element={<StoreDetails />} />
-              <Route
-                index
-                path="super/dashboard"
-                element={<SuperAdminDashboard />}
-              />
-              <Route path="super/store-config" element={<StoreConfigPage />} />
-              <Route
-                path="super/store-config/form"
-                element={<StoreConfigFormPage />}
-              />
-              <Route path="super/reservations" element={<Reservation />} />
-              <Route path="super/reservations-v2" element={<ReservationV2 />} />
-              <Route path="super/device-status" element={<DeviceStatus />} />
-              <Route path="super/store-status" element={<StoreStatus />} />
-              <Route path="super/theme-presets" element={<ThemePresets />} />
-              <Route path="super/store-profile" element={<StoreProfile />} />
-            </Route>
+                {/* Super Admin Routes */}
+                <Route path="super/store-details" element={<StoreDetails />} />
+                <Route
+                  index
+                  path="super/dashboard"
+                  element={<SuperAdminDashboard />}
+                />
+                <Route
+                  path="super/store-config"
+                  element={<StoreConfigPage />}
+                />
+                <Route
+                  path="super/store-config/form"
+                  element={<StoreConfigFormPage />}
+                />
+                <Route path="super/reservations" element={<Reservation />} />
+                <Route
+                  path="super/reservations-v2"
+                  element={<ReservationV2 />}
+                />
+                <Route path="super/device-status" element={<DeviceStatus />} />
+                <Route path="super/store-status" element={<StoreStatus />} />
+                <Route path="super/theme-presets" element={<ThemePresets />} />
+                <Route path="super/store-profile" element={<StoreProfile />} />
+              </Route>
 
-            {/* ─── ✅ NEW: StoreLayout — only when clicking a store ─── */}
-            <Route path="super/stores/:storeId" element={<StoreLayout />}>
-              <Route index element={<Navigate to="orders" replace />} />
-              <Route path="orders" element={<Orders />} />
-              <Route path="reservations" element={<AdminReservation />} />
-              <Route path="tax" element={<Tax />} />
-              <Route path="product/category" element={<Category />} />
-              <Route path="product/products" element={<Product />} />
-              <Route path="product/toppings" element={<Toppings />} />
-              <Route
-                path="product/topping-groups"
-                element={<ToppingGroups />}
-              />
-              <Route path="product/group-item" element={<GroupItem />} />
-              <Route
-                path="product/variant-groups"
-                element={<VariantGroups />}
-              />
-              <Route path="allergy/add-allergy" element={<AddAllergy />} />
-              <Route path="allergy/item-allergy" element={<ItemAllergy />} />
-              <Route path="coupons" element={<Coupons />} />
-              <Route path="category" element={<Categories />} />
-              <Route path="store-timing" element={<StoreTiming />} />
-              <Route path="discount" element={<Discount />} />
-              <Route path="postcode" element={<PostCode />} />
-              <Route path="delivery-zone" element={<DeliveryZone />} />
-              <Route path="delivery" element={<Delivery />} />
-              <Route path="customer" element={<Customer />} />
-              <Route path="customer/:id" element={<CustomerDetail />} />
-              <Route path="payments" element={<PaymentSettings />} />
-              <Route path="store-profile" element={<StoreProfile />} />
-              <Route path="seo" element={<StoreSEO />} />
-              <Route path="legal-pages" element={<StoreLegalPages />} />
-              <Route path="legal-pages/form" element={<StoreLegalPageForm />} />
-              <Route path="theme-palette" element={<ThemePalette />} />
-              <Route path="announcements" element={<Announcements />} />
-              <Route path="settings" element={<Settings />} />
-            </Route>
+              {/* ─── ✅ NEW: StoreLayout — only when clicking a store ─── */}
+              <Route path="super/stores/:storeId" element={<StoreLayout />}>
+                <Route index element={<Navigate to="orders" replace />} />
+                <Route path="orders" element={<Orders />} />
+                <Route path="reservations" element={<AdminReservation />} />
+                <Route path="tax" element={<Tax />} />
+                <Route path="product/category" element={<Category />} />
+                <Route path="product/products" element={<Product />} />
+                <Route path="product/toppings" element={<Toppings />} />
+                <Route
+                  path="product/topping-groups"
+                  element={<ToppingGroups />}
+                />
+                <Route path="product/group-item" element={<GroupItem />} />
+                <Route
+                  path="product/variant-groups"
+                  element={<VariantGroups />}
+                />
+                <Route path="allergy/add-allergy" element={<AddAllergy />} />
+                <Route path="allergy/item-allergy" element={<ItemAllergy />} />
+                <Route path="coupons" element={<Coupons />} />
+                <Route path="offers" element={<Offers />} />
+                <Route path="category" element={<Categories />} />
+                <Route path="store-timing" element={<StoreTiming />} />
+                <Route path="discount" element={<Discount />} />
+                <Route path="postcode" element={<PostCode />} />
+                <Route path="delivery-zone" element={<DeliveryZone />} />
+                <Route path="delivery" element={<Delivery />} />
+                <Route path="customer" element={<Customer />} />
+                <Route path="customer/:id" element={<CustomerDetail />} />
+                <Route path="payments" element={<PaymentSettings />} />
+                <Route path="store-profile" element={<StoreProfile />} />
+                <Route path="seo" element={<StoreSEO />} />
+                <Route path="legal-pages" element={<StoreLegalPages />} />
+                <Route
+                  path="legal-pages/form"
+                  element={<StoreLegalPageForm />}
+                />
+                <Route path="theme-palette" element={<ThemePalette />} />
+                <Route path="announcements" element={<Announcements />} />
+                <Route path="settings" element={<Settings />} />
+              </Route>
 
-            {/* ─── Store-scoped reservation dashboard (super admin) ─── */}
-            <Route
-              path="super/stores/:storeId/reservation-dashboard"
-              element={<ReservationLayout />}
-            >
-              <Route index element={<Navigate to="overview" replace />} />
-              <Route path="overview" element={<ReservationOverview />} />
-              <Route path="bookings" element={<ReservationBookings />} />
+              {/* ─── Store-scoped reservation dashboard (super admin) ─── */}
               <Route
-                path="blocked-dates"
-                element={<BookingBlockedDates mode="reservation" />}
-              />
-              <Route path="settings" element={<ReservationSettings />} />
-            </Route>
+                path="super/stores/:storeId/reservation-dashboard"
+                element={<ReservationLayout />}
+              >
+                <Route index element={<Navigate to="overview" replace />} />
+                <Route path="overview" element={<ReservationOverview />} />
+                <Route path="bookings" element={<ReservationBookings />} />
+                <Route
+                  path="blocked-dates"
+                  element={<BookingBlockedDates mode="reservation" />}
+                />
+                <Route path="settings" element={<ReservationSettings />} />
+              </Route>
 
-            {/* ─── Reservation owner dashboard (its own layout) ─── */}
-            <Route path="reservation-dashboard" element={<ReservationLayout />}>
-              <Route index element={<Navigate to="overview" replace />} />
-              <Route path="overview" element={<ReservationOverview />} />
-              <Route path="bookings" element={<ReservationBookings />} />
+              {/* ─── Reservation owner dashboard (its own layout) ─── */}
               <Route
-                path="blocked-dates"
-                element={<BookingBlockedDates mode="reservation" />}
-              />
-              <Route path="settings" element={<ReservationSettings />} />
-            </Route>
+                path="reservation-dashboard"
+                element={<ReservationLayout />}
+              >
+                <Route index element={<Navigate to="overview" replace />} />
+                <Route path="overview" element={<ReservationOverview />} />
+                <Route path="bookings" element={<ReservationBookings />} />
+                <Route
+                  path="blocked-dates"
+                  element={<BookingBlockedDates mode="reservation" />}
+                />
+                <Route path="settings" element={<ReservationSettings />} />
+              </Route>
 
-            {/* ─── Booking admin (mobile-style dashboard) ─── */}
-            <Route path="booking-admin" element={<BookingLayout />}>
-              <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<BookingDashboard />} />
-              <Route path="create" element={<CreateBooking />} />
-              <Route path="bookings" element={<BookingsList />} />
-              <Route path="services" element={<BookingServices />} />
-              <Route path="resources" element={<BookingResources />} />
-              <Route path="blackouts" element={<BookingBlackouts />} />
-              <Route path="blocked-dates" element={<BookingBlockedDates />} />
-              <Route path="settings" element={<BookingSettings />} />
+              {/* ─── Booking admin (mobile-style dashboard) ─── */}
+              <Route path="booking-admin" element={<BookingLayout />}>
+                {bookingRoutes}
+              </Route>
+
+              {/* ─── Store-scoped booking admin (super admin) ─── */}
+              <Route
+                path="super/stores/:storeId/booking-admin"
+                element={<BookingLayout />}
+              >
+                {bookingRoutes}
+              </Route>
             </Route>
           </Route>
         </Routes>

@@ -3,11 +3,7 @@ import {
   Search,
   Menu,
   LogOut,
-  CalendarCheck,
   ArrowLeft,
-  BookIcon,
-  BookA,
-  BookCheck,
 } from "lucide-react";
 import { useState } from "react";
 import { useAdminStore } from "@/context/store/useAdminStore";
@@ -29,14 +25,7 @@ function Header({
   const location = useLocation();
   const { storeId } = useParams(); // set when browsing a store as super admin
   const inReservation = location.pathname.includes("reservation-dashboard");
-  const inBooking = location.pathname.includes("booking-admin");
-  const reservationPath = storeId
-    ? `/super/stores/${storeId}/reservation-dashboard`
-    : "/reservation-dashboard";
   const backPath = storeId ? `/super/stores/${storeId}/orders` : "/dashboard";
-  // Hide the reservation shortcut on super-admin top-level pages (store list,
-  // config, …) where no single store is in scope.
-  const superAdminTop = location.pathname.startsWith("/super/") && !storeId;
 
   const handleLogout = () => {
     clearAdminData();
@@ -93,9 +82,9 @@ function Header({
 
         {/* <ModeToggle /> */}
 
-        {/* Sits left of Logout: "Back to Admin" inside the reservation
-            dashboard, otherwise a shortcut into it. */}
-        {inBooking ? null : inReservation ? (
+        {/* Only inside the reservation dashboard. Switching between dashboards
+            is done with the bottom bar (DashboardSwitcher). */}
+        {inReservation && (
           <button
             onClick={() => navigate(backPath)}
             className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary-light dark:hover:bg-primary-light rounded-lg transition-colors duration-200 cursor-pointer"
@@ -103,23 +92,6 @@ function Header({
             <ArrowLeft size={18} />
             <span className="hidden sm:inline">Back to Admin</span>
           </button>
-        ) : superAdminTop ? null : (
-          <>
-            <button
-              onClick={() => navigate(reservationPath)}
-              className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary-light dark:hover:bg-primary-light rounded-lg transition-colors duration-200 cursor-pointer"
-            >
-              <CalendarCheck size={18} />
-              <span className="hidden sm:inline">Reservations</span>
-            </button>
-            <button
-              onClick={() => navigate("/booking-admin")}
-              className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary-light dark:hover:bg-primary-light rounded-lg transition-colors duration-200 cursor-pointer"
-            >
-              <BookCheck size={18} />
-              <span className="hidden sm:inline">Bookings</span>
-            </button>
-          </>
         )}
 
         {/* Logout button */}

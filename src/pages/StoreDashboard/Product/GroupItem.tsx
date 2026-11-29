@@ -91,7 +91,7 @@ function GroupItemPage() {
         ║  ⚠️ 80px = tumhara topbar — bada/chhota ho to yeh badlo    ║
         ╚══════════════════════════════════════════════════════════════╝
       */}
-      <div className="bg-white rounded-xl border border-border shadow-sm flex flex-col h-[calc(100vh-80px)]">
+      <div className="bg-white rounded-xl border border-border shadow-sm flex flex-col h-[calc(100vh-80px-var(--switcher-h,0px))]">
         {/*
           ══════════════════════════════════════════════════════════════
           STEP 2 — Card Header: Hamesha Upar Fixed

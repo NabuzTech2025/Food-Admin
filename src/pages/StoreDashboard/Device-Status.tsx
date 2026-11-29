@@ -137,7 +137,7 @@ function SuperAdminView() {
       {/* Table Card */}
       <div
         className="bg-white rounded-xl border border-border shadow-sm flex flex-col"
-        style={{ height: data ? "calc(100vh - 260px)" : "calc(100vh - 80px)" }}
+        style={{ height: data ? "calc(100vh - 260px - var(--switcher-h, 0px))" : "calc(100vh - 80px - var(--switcher-h, 0px))" }}
       >
         {/* Header */}
         <div className="flex-shrink-0 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-5 py-4 border-b border-border">

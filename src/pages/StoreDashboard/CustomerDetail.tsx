@@ -678,7 +678,7 @@ export default function CustomerDetailPage() {
       </div>
 
       {/* ── Orders Section ── */}
-      <div className="bg-white rounded-xl border border-border shadow-sm flex flex-col h-[calc(100vh-340px)] sm:h-[calc(100vh-300px)]">
+      <div className="bg-white rounded-xl border border-border shadow-sm flex flex-col h-[calc(100vh-340px-var(--switcher-h,0px))] sm:h-[calc(100vh-300px-var(--switcher-h,0px))]">
         {/* Orders Header */}
         <div className="flex-shrink-0 flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2">
