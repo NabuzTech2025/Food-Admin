@@ -136,6 +136,7 @@ export interface DateRow {
 export interface OfferFormState {
   name: string;
   label: string;
+  description: string;
   trigger: OfferTrigger;
   benefit: OfferBenefit;
   appliesTo: OfferAppliesTo;
@@ -160,6 +161,7 @@ export interface OfferFormState {
 export const emptyOfferForm = (): OfferFormState => ({
   name: "",
   label: "",
+  description: "",
   trigger: "auto",
   benefit: "percent",
   appliesTo: "item",
@@ -197,6 +199,7 @@ export const offerToForm = (offer: Offer): OfferFormState => {
   return {
     name: offer.name,
     label: offer.label ?? "",
+    description: offer.description ?? "",
     trigger: offer.trigger,
     benefit: offer.benefit,
     appliesTo: offer.applies_to,
@@ -246,6 +249,9 @@ export const formToPayload = (
   const label = form.label.trim();
   if (label.length > 40)
     return fail("Badge label can have at most 40 characters.");
+  const description = form.description.trim();
+  if (description.length > 500)
+    return fail("Description can have at most 500 characters.");
 
   if (!ALLOWED_APPLIES_TO[benefit].includes(appliesTo))
     return fail(
@@ -378,6 +384,8 @@ export const formToPayload = (
     payload: {
       name,
       label: label || null,
+      // Always sent: the update replaces the offer, and "" is rejected.
+      description: description || null,
       trigger,
       benefit,
       value,

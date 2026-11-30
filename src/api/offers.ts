@@ -39,6 +39,7 @@ export interface OfferDate {
 export interface OfferPayload {
   name: string;
   label: string | null;
+  description: string | null; // customer-facing text, never ""
   trigger: OfferTrigger;
   benefit: OfferBenefit;
   value: number;

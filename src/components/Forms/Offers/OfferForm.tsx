@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import SearchableSelect from "@/components/SearchableSelect";
 import { useGetCategory } from "@/hooks/useCategory";
@@ -449,6 +450,20 @@ function FormBody({
                 onChange={(e) => set("label", e.target.value)}
               />
             </Field>
+            <div className="sm:col-span-2">
+              <Field
+                label="Description"
+                hint={`Shown to customers with the offer. Optional. ${form.description.length}/500`}
+              >
+                <Textarea
+                  rows={3}
+                  value={form.description}
+                  maxLength={500}
+                  placeholder="Buy any 2 pizzas, the cheapest third one is free. Mon–Thu only."
+                  onChange={(e) => set("description", e.target.value)}
+                />
+              </Field>
+            </div>
             <Field
               label="How it applies"
               hint={
