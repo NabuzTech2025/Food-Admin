@@ -413,6 +413,7 @@ function OffersPage() {
   // The route wins: the global store_id lags one render behind in StoreLayout.
   const storeId = String(params.storeId ?? store_id ?? "");
   const role = Number(role_id);
+  const canEdit = role === ADMIN_ROLE || role === OWNER_ROLE;
 
   const {
     data: status,
@@ -438,14 +439,9 @@ function OffersPage() {
 
   return (
     <div key={storeId} className="space-y-4">
-      {role === ADMIN_ROLE && (
-        <VoucherSwitch storeId={storeId} status={status} />
-      )}
+      {canEdit && <VoucherSwitch storeId={storeId} status={status} />}
       {status.vouchers_enabled ? (
-        <OfferList
-          storeId={storeId}
-          canEdit={role === ADMIN_ROLE || role === OWNER_ROLE}
-        />
+        <OfferList storeId={storeId} canEdit={canEdit} />
       ) : (
         <p className="text-center py-10 text-sm text-neutral-500">
           Offers & Codes are not switched on for this store.

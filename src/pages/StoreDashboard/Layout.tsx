@@ -1,7 +1,6 @@
 import Header from "@/components/Header";
 import { useAdminStore } from "@/context/store/useAdminStore";
 import { useCurrentStore } from "@/hooks/useCurrentStore";
-import { useVoucherStatus } from "@/hooks/useOffers";
 import {
   Home,
   Landmark,
@@ -52,12 +51,6 @@ function AdminLayout() {
   const { role_id, store_id, storeData } = useAdminStore();
 
   useCurrentStore(store_id);
-
-  // "Offers & Codes" only shows for stores switched on to the new system.
-  const { data: voucherStatus } = useVoucherStatus(
-    Number(role_id) === 1 ? null : store_id,
-  );
-  const offersEnabled = !!voucherStatus?.vouchers_enabled;
 
   // ─── Resizable sidebar ───────────────────────────────────────────
   const DEFAULT_WIDTH = role_id === 1 ? 192 : 288;
@@ -174,14 +167,7 @@ function AdminLayout() {
               { name: "Item Allergy", link: "/allergy/item-allergy" },
             ],
           },
-          {
-            name: "Coupons",
-            icon: Tag,
-            link: "/coupons",
-          },
-          ...(offersEnabled
-            ? [{ name: "Offers & Codes", icon: Ticket, link: "/offers" }]
-            : []),
+          { name: "Offers & Codes", icon: Ticket, link: "/offers" },
           {
             name: "Category Availability Time",
             icon: LayoutGrid,
@@ -266,7 +252,7 @@ function AdminLayout() {
     if (currentItem) {
       setActiveName(currentItem.name);
     }
-  }, [location.pathname, offersEnabled]);
+  }, [location.pathname]);
 
   // Close the mobile sidebar automatically whenever the route changes
   useEffect(() => {

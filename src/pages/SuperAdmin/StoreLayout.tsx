@@ -1,7 +1,6 @@
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { useGetStore } from "@/hooks/useStore";
-import { useVoucherStatus } from "@/hooks/useOffers";
 import { useAdminStore } from "@/context/store/useAdminStore";
 import {
   CreditCard,
@@ -56,12 +55,6 @@ function StoreLayout() {
   const { data: store, isLoading: storeLoading } = useGetStore(storeId);
 
   const base = `/super/stores/${storeId}`;
-
-  // Admins always see "Offers & Codes" (it holds the on/off switch); everyone
-  // else only for stores switched on to the new system.
-  const isAdmin = useAdminStore((s) => Number(s.role_id) === 1);
-  const { data: voucherStatus } = useVoucherStatus(storeId);
-  const showOffers = isAdmin || !!voucherStatus?.vouchers_enabled;
 
   // Store-scoped pages read store_id from the global admin store, so point
   // it at the browsed store while this layout is mounted, and restore it after.
@@ -129,21 +122,11 @@ function StoreLayout() {
       ],
     },
     {
-      name: "Coupons",
-      icon: Tag,
-      link: `${base}/coupons`,
+      name: "Offers & Codes",
+      icon: Ticket,
+      link: `${base}/offers`,
       section: "Operations",
     },
-    ...(showOffers
-      ? [
-          {
-            name: "Offers & Codes",
-            icon: Ticket,
-            link: `${base}/offers`,
-            section: "Operations",
-          },
-        ]
-      : []),
     {
       name: "Category Availability Time",
       icon: LayoutGrid,
@@ -259,7 +242,7 @@ function StoreLayout() {
         }
       }
     }
-  }, [location.pathname, showOffers]);
+  }, [location.pathname]);
 
   // Close sidebar on route change (mobile)
   useEffect(() => {
