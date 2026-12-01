@@ -478,7 +478,7 @@ export const codeFormToPayload = (
   };
 
   const expiresAt = localInputToIso(form.expiresAt);
-  const usesExpiry = form.mode === "shared" || form.mode === "bulk";
+  const usesExpiry = form.mode !== "import";
   if (usesExpiry && expiresAt && Date.parse(expiresAt) <= now)
     return fail("The expiry must be in the future.");
   const expiry = expiresAt ? { expires_at: expiresAt } : {};
@@ -564,6 +564,7 @@ export const codeFormToPayload = (
       mode: "personal",
       customer_refs: [...refs],
       max_uses_each: maxUsesEach,
+      ...expiry,
     },
   };
 };

@@ -272,7 +272,18 @@ function OfferList({
                     <OfferTargets offer={offer} names={targetNames} />
                   </TableCell>
                   <TableCell className="text-neutral-500">
-                    {offer.trigger === "code" ? "Code" : "Automatic"}
+                    {offer.trigger === "code" ? (
+                      <>
+                        Code
+                        <span className="block text-xs">
+                          {(offer.max_uses_total ?? 0) > 0
+                            ? "Personal"
+                            : "Public"}
+                        </span>
+                      </>
+                    ) : (
+                      "Automatic"
+                    )}
                   </TableCell>
                   <TableCell className="text-neutral-500">
                     {offer.min_spend_minor

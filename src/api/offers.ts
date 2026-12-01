@@ -122,7 +122,12 @@ export type CreateCodesPayload =
       max_uses_each: number;
       expires_at?: string;
     }
-  | { mode: "personal"; customer_refs: string[]; max_uses_each: number }
+  | {
+      mode: "personal";
+      customer_refs: string[];
+      max_uses_each: number;
+      expires_at?: string;
+    }
   | {
       mode: "import";
       codes: { code: string; max_uses?: number; customer_ref?: string }[];

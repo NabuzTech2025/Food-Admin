@@ -110,6 +110,10 @@ function CreateCodes({
   };
 
   const { mode } = form;
+  // Personal codes need their customer next to them, or they can't be sent out.
+  const createdLines = created.map((c) =>
+    c.customer_ref ? `${c.customer_ref}\t${c.code}` : c.code,
+  );
 
   return (
     <form
@@ -173,7 +177,7 @@ function CreateCodes({
             />
           </Field>
         )}
-        {(mode === "shared" || mode === "bulk") && (
+        {mode !== "import" && (
           <Field label="Expires (restaurant time, optional)">
             <Input
               type="datetime-local"
@@ -222,7 +226,7 @@ function CreateCodes({
             variant="outline"
             onClick={() =>
               copyText(
-                created.map((c) => c.code).join("\n"),
+                createdLines.join("\n"),
                 `${created.length} codes copied`,
               )
             }
@@ -232,6 +236,14 @@ function CreateCodes({
           </Button>
         )}
       </div>
+      {created.length > 0 && (
+        <pre
+          aria-label="New codes"
+          className="max-h-40 overflow-auto rounded-md bg-muted/50 p-3 text-xs [tab-size:16]"
+        >
+          {createdLines.join("\n")}
+        </pre>
+      )}
     </form>
   );
 }
