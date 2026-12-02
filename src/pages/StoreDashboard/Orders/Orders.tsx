@@ -43,6 +43,38 @@ export const ORDER_STATUS_MAP: Record<
   3: { label: "Declined", className: "bg-red-100 text-red-700" },
 };
 
+// ─── Gutschein (gift card) part of an order ──────────────────────
+// payment.amount is only the card/cash part. Released Gutschein money went
+// back to the card, so it is no longer part of the payment.
+const giftCardCounts = (order: Order) =>
+  !!order.gift_card_payment &&
+  order.gift_card_payment.status !== "released" &&
+  order.gift_card_payment.amount > 0;
+
+/** Order total: the invoice when it exists, else card/cash + Gutschein. */
+const orderTotal = (order: Order): number | null => {
+  if (order.invoice?.total_amount != null) return order.invoice.total_amount;
+  if (order.payment?.amount == null) return null;
+  return (
+    order.payment.amount +
+    (giftCardCounts(order) ? order.gift_card_payment!.amount : 0)
+  );
+};
+
+const paymentMethodLabel =(method: string | null | undefined) =>
+  method?.toLowerCase() === "gutschein"
+    ? "Gutschein (fully paid)"
+    : (method ?? "-");
+
+const GIFT_CARD_STATUS_NOTE: Record<string, string> = {
+  held: "reserved",
+  redeemed: "taken",
+  released: "given back",
+  refunded: "booked back",
+  expired: "Gutschein: bitte prüfen",
+  no_refund: "Gutschein: bitte prüfen",
+};
+
 // ─── Order Detail Modal ───────────────────────────────────────────
 export function OrderDetailModal({
   order,
@@ -222,9 +254,53 @@ export function OrderDetailModal({
             <span>Grand Total</span>
             <span>
               {currentCurrency.symbol}
-              {order.invoice?.total_amount?.toFixed(2) ?? "-"}
+              {orderTotal(order)?.toFixed(2) ?? "-"}
             </span>
           </div>
+
+          {/* Gutschein part — the card/cash part is only the rest */}
+          {order.gift_card_payment && (
+            <>
+              <div
+                className={`flex justify-between text-base ${
+                  order.gift_card_payment.status === "released"
+                    ? "text-neutral-400 line-through"
+                    : "text-neutral-600"
+                }`}
+              >
+                <span>
+                  Gutschein (…{order.gift_card_payment.code_last4})
+                  <span className="ml-1 text-xs">
+                    {GIFT_CARD_STATUS_NOTE[order.gift_card_payment.status] ??
+                      order.gift_card_payment.status}
+                  </span>
+                </span>
+                <span className="text-red-500">
+                  -{order.gift_card_payment.amount.toFixed(2)}
+                </span>
+              </div>
+              {(order.gift_card_payment.status === "expired" ||
+                order.gift_card_payment.status === "no_refund") && (
+                <p className="text-sm font-semibold text-amber-700">
+                  Gutschein: bitte prüfen
+                </p>
+              )}
+              {order.payment &&
+                order.payment.payment_method?.toLowerCase() !== "gutschein" && (
+                  <div className="flex justify-between text-base font-semibold text-neutral-800">
+                    <span>
+                      {order.payment.payment_method?.toLowerCase() === "cash"
+                        ? "Bar zu kassieren"
+                        : `Paid by ${order.payment.payment_method}`}
+                    </span>
+                    <span>
+                      {currentCurrency.symbol}
+                      {order.payment.amount.toFixed(2)}
+                    </span>
+                  </div>
+                )}
+            </>
+          )}
         </div>
 
         {/* Payment Info */}
@@ -235,7 +311,7 @@ export function OrderDetailModal({
             </p>
           )}
           <p className="text-base text-neutral-600">
-            Payment method: {order.payment?.payment_method ?? "-"}
+            Payment method: {paymentMethodLabel(order.payment?.payment_method)}
           </p>
           {order.payment?.paid_at && (
             <p className="text-base text-neutral-600">
@@ -377,9 +453,13 @@ export function OrderCard({
       <div className="w-full flex items-center justify-between">
         <span className="text-base font-bold text-neutral-800">
           {currentCurrency.symbol}
-          {order.invoice?.total_amount?.toFixed(2) ??
-            order.payment?.amount?.toFixed(2) ??
-            "-"}
+          {orderTotal(order)?.toFixed(2) ?? "-"}
+          {order.gift_card_payment &&
+            order.gift_card_payment.status !== "released" && (
+              <Badge variant="outline" className="ml-2 align-middle text-xs">
+                Gutschein
+              </Badge>
+            )}
         </span>
         <h1
           className={`font-semibold text-white px-3 py-1 rounded-lg ${

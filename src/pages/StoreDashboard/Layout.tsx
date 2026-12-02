@@ -14,6 +14,7 @@ import {
   Megaphone,
   Tag,
   Ticket,
+  Gift,
   MapPin,
   Package,
   Truck,
@@ -168,6 +169,16 @@ function AdminLayout() {
             ],
           },
           { name: "Offers & Codes", icon: Ticket, link: "/offers" },
+          {
+            name: "Gutscheine",
+            icon: Gift,
+            link: "/gift-cards",
+            children: [
+              { name: "Gutscheine", link: "/gift-cards/cards" },
+              { name: "Sales", link: "/gift-cards/sales" },
+              { name: "Deals", link: "/gift-cards/deals" },
+            ],
+          },
           {
             name: "Category Availability Time",
             icon: LayoutGrid,

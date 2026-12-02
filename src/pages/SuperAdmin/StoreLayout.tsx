@@ -19,6 +19,7 @@ import {
   Salad,
   Tag,
   Ticket,
+  Gift,
   LayoutGrid,
   Clock,
   MapPin,
@@ -126,6 +127,17 @@ function StoreLayout() {
       icon: Ticket,
       link: `${base}/offers`,
       section: "Operations",
+    },
+    {
+      name: "Gutscheine",
+      icon: Gift,
+      link: `${base}/gift-cards`,
+      section: "Operations",
+      children: [
+        { name: "Gutscheine", link: `${base}/gift-cards/cards` },
+        { name: "Sales", link: `${base}/gift-cards/sales` },
+        { name: "Deals", link: `${base}/gift-cards/deals` },
+      ],
     },
     {
       name: "Category Availability Time",

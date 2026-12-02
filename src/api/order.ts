@@ -18,6 +18,20 @@ export interface OrderItem {
   }[];
 }
 
+export type GiftCardPaymentStatus =
+  | "held"
+  | "redeemed"
+  | "released"
+  | "refunded"
+  | "expired"
+  | "no_refund";
+
+export interface GiftCardPayment {
+  amount: number;
+  code_last4: string;
+  status: GiftCardPaymentStatus;
+}
+
 export interface Order {
   id: number;
   order_number: number;
@@ -61,9 +75,11 @@ export interface Order {
     payment_method: string;
     status: string;
     paid_at: string;
-    amount: number;
+    amount: number; // only the card/cash part when a Gutschein paid too
     order_id: number;
   } | null;
+  /** Part paid with a Gutschein (euros). null = no Gutschein. */
+  gift_card_payment?: GiftCardPayment | null;
   shipping_address: {
     id: number;
     type: string;

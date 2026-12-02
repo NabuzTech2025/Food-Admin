@@ -25,6 +25,7 @@ const NavigateSetter = () => {
 import { getSessionAdminToken } from "./utils/storage";
 import Tax from "./pages/StoreDashboard/Tax";
 import Offers from "./pages/StoreDashboard/Offers";
+import GiftCards from "./pages/StoreDashboard/GiftCards";
 import DashboardSwitcher from "./components/DashboardSwitcher";
 import Category from "./pages/StoreDashboard/Product/Category";
 import Product from "./pages/StoreDashboard/Product/Product";
@@ -136,6 +137,13 @@ function App() {
                 <Route path="product/products" element={<Product />} />
                 <Route path="coupons" element={<Coupons />} />
                 <Route path="offers" element={<Offers />} />
+                <Route
+                  path="gift-cards"
+                  element={<Navigate to="cards" replace />}
+                />
+                <Route path="gift-cards/cards" element={<GiftCards view="cards" />} />
+                <Route path="gift-cards/sales" element={<GiftCards view="sales" />} />
+                <Route path="gift-cards/deals" element={<GiftCards view="deals" />} />
                 <Route path="product/toppings" element={<Toppings />} />
                 <Route
                   path="product/topping-groups"
@@ -217,6 +225,13 @@ function App() {
                 <Route path="allergy/item-allergy" element={<ItemAllergy />} />
                 <Route path="coupons" element={<Coupons />} />
                 <Route path="offers" element={<Offers />} />
+                <Route
+                  path="gift-cards"
+                  element={<Navigate to="cards" replace />}
+                />
+                <Route path="gift-cards/cards" element={<GiftCards view="cards" />} />
+                <Route path="gift-cards/sales" element={<GiftCards view="sales" />} />
+                <Route path="gift-cards/deals" element={<GiftCards view="deals" />} />
                 <Route path="category" element={<Categories />} />
                 <Route path="store-timing" element={<StoreTiming />} />
                 <Route path="discount" element={<Discount />} />
