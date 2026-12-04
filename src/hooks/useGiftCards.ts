@@ -12,7 +12,9 @@ import {
   updateGiftCardDeal,
   type DealPayload,
   getGiftCardSales,
+  getGiftCardSellStatus,
   getGiftCards,
+  setGiftCardSellStatus,
   lookupGiftCard,
   resendGiftCardSale,
   sellGiftCard,
@@ -25,6 +27,25 @@ import {
 type StoreId = number | string | null | undefined;
 
 const KEY = "gift-cards";
+
+/** The Gutschein switch, plus whether selling is really possible now. */
+export const useGiftCardSellStatus = (storeId: StoreId) =>
+  useQuery({
+    queryKey: [KEY, String(storeId), "status"],
+    queryFn: () => getGiftCardSellStatus(storeId!),
+    enabled: !!storeId,
+    staleTime: 30 * 1000,
+    retry: false,
+  });
+
+export const useSetGiftCardSellStatus = (storeId: StoreId) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (enabled: boolean) => setGiftCardSellStatus(storeId!, enabled),
+    onSuccess: (data) =>
+      queryClient.setQueryData([KEY, String(storeId), "status"], data),
+  });
+};
 
 export const useGiftCardList = (
   storeId: StoreId,

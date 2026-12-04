@@ -33,6 +33,7 @@ import {
   createKeyKeeper,
   formatEuro,
   offerErrorMessage,
+  toHundredths,
 } from "@/utils/offers";
 import {
   CARD_STATUS,
@@ -42,7 +43,6 @@ import {
   LEDGER_LABELS,
   orderIdFromRef,
   SOURCE_LABELS,
-  toSignedCents,
 } from "@/utils/giftCards";
 
 type StoreId = number | string;
@@ -74,19 +74,22 @@ function Correction({
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
-  // One key per "Save" action; a retry of the same body reuses it.
+  // The change waiting for the owner's confirmation, in cents (+ add, − remove).
+  const [pending, setPending] = useState<number | null>(null);
+  // One key per action; a retry of the same body reuses it.
   const keys = useRef(createKeyKeeper());
   const { mutate: adjust, isPending } = useAdjustGiftCard(storeId, card.id);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  /** Checks the form for one direction, then asks for confirmation. */
+  const ask = (sign: 1 | -1) => {
     if (isPending) return;
-    const cents = toSignedCents(amount);
-    if (cents == null || cents === 0)
-      return setError("Enter an amount, e.g. 5 to add or -5 to remove.");
+    const euros = toHundredths(amount);
+    if (euros == null || euros === 0)
+      return setError("Enter an amount above 0, e.g. 5 or 12,50.");
+    const cents = sign * euros;
     if (card.balance_minor + cents < 0)
       return setError("The balance cannot go below €0.00.");
-    if (card.balance_minor + cents < card.reserved_minor)
+    if (cents < 0 && card.balance_minor + cents < card.reserved_minor)
       return setError(
         `An open order has reserved ${formatEuro(card.reserved_minor)} — the balance cannot go below that.`,
       );
@@ -94,6 +97,13 @@ function Correction({
     if (problem) return setError(problem);
 
     setError("");
+    setPending(cents);
+  };
+
+  const submit = () => {
+    if (pending == null) return;
+    const cents = pending;
+    setPending(null);
     const body = { amount_minor: cents, reason: reason.trim() };
     adjust(
       { body, idempotencyKey: keys.current.keyFor(body) },
@@ -112,7 +122,7 @@ function Correction({
 
   return (
     <form
-      onSubmit={submit}
+      onSubmit={(e) => e.preventDefault()}
       noValidate
       className="rounded-lg border border-border p-4 space-y-3"
     >
@@ -122,7 +132,7 @@ function Correction({
           <span>Amount (€)</span>
           <Input
             inputMode="decimal"
-            placeholder="+5 or -5"
+            placeholder="5 or 12,50"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
@@ -136,12 +146,47 @@ function Correction({
             onChange={(e) => setReason(e.target.value)}
           />
         </label>
-        <Button type="submit" disabled={isPending}>
-          {isPending && <Loader2 size={16} className="animate-spin" />}
-          Save
-        </Button>
+        <div className="flex gap-2">
+          <Button type="button" disabled={isPending} onClick={() => ask(1)}>
+            {isPending && <Loader2 size={16} className="animate-spin" />}
+            Add balance
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isPending}
+            onClick={() => ask(-1)}
+          >
+            Remove balance
+          </Button>
+        </div>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
+
+      <AlertDialog
+        open={pending != null}
+        onOpenChange={(open) => !open && setPending(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {pending != null && pending < 0
+                ? `Remove ${formatEuro(-pending)}`
+                : `Add ${formatEuro(pending ?? 0)}`}{" "}
+              on {card.code}?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              The balance changes from {formatEuro(card.balance_minor)} to{" "}
+              {formatEuro(card.balance_minor + (pending ?? 0))}. Reason: “
+              {reason.trim()}”. This is recorded in the history.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={submit}>Confirm</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }
@@ -274,7 +319,14 @@ export default function GiftCardDetailDialog({
                   </Badge>
                 }
               />
-              <Fact label="Bought" value={formatEuro(card.initial_minor)} />
+              <Fact label="Worth when sold" value={formatEuro(card.initial_minor)} />
+              {card.paid_minor != null &&
+                card.paid_minor !== card.initial_minor && (
+                  <Fact
+                    label="Buyer paid (deal)"
+                    value={formatEuro(card.paid_minor)}
+                  />
+                )}
               <Fact label="Balance" value={formatEuro(card.balance_minor)} />
               <Fact
                 label="Usable now"
@@ -340,6 +392,11 @@ export default function GiftCardDetailDialog({
                               {entry.reason
                                 ? (SOURCE_LABELS[entry.reason] ?? entry.reason)
                                 : "—"}
+                              {entry.actor && (
+                                <span className="block text-xs text-neutral-400">
+                                  by {entry.actor}
+                                </span>
+                              )}
                             </TableCell>
                             <TableCell
                               className={`text-right font-medium ${

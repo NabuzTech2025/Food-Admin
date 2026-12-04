@@ -45,8 +45,13 @@ export const useSetVoucherStatus = (storeId: StoreId) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (enabled: boolean) => setVoucherStatus(storeId!, enabled),
-    onSuccess: (data) =>
-      queryClient.setQueryData([STATUS_KEY, String(storeId)], data),
+    onSuccess: (data) => {
+      queryClient.setQueryData([STATUS_KEY, String(storeId)], data);
+      // Gutscheine sell only while the voucher switch is on too.
+      queryClient.invalidateQueries({
+        queryKey: ["gift-cards", String(storeId), "status"],
+      });
+    },
   });
 };
 

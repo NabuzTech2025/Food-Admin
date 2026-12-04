@@ -51,6 +51,7 @@ export interface LedgerEntry {
   balance_after_minor: number;
   order_ref: string | null; // "order-78360"
   reason: string | null;
+  actor?: string | null; // "user-12", set by the server
   created_at?: number | string | null;
 }
 
@@ -116,11 +117,30 @@ export interface DealPayload {
   is_active: boolean;
 }
 
+/** Gutscheine sell only when `selling`: this switch AND the voucher switch. */
+export interface GiftCardSellStatus {
+  store_id: number;
+  enabled: boolean; // the Gutschein switch; new stores start off
+  vouchers_on: boolean; // the voucher switch (offers/store/{id}/status)
+  selling: boolean; // enabled && vouchers_on
+}
+
 const base = (storeId: StoreId) => `giftcards/store/${storeId}`;
 
 const idempotencyHeader = (key: string) => ({
   headers: { "Idempotency-Key": key },
 });
+
+export const getGiftCardSellStatus = async (
+  storeId: StoreId,
+): Promise<GiftCardSellStatus> =>
+  (await axiosInstance.get(`${base(storeId)}/status`)).data;
+
+export const setGiftCardSellStatus = async (
+  storeId: StoreId,
+  enabled: boolean,
+): Promise<GiftCardSellStatus> =>
+  (await axiosInstance.put(`${base(storeId)}/status`, { enabled })).data;
 
 export const getGiftCards = async (
   storeId: StoreId,

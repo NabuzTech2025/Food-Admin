@@ -118,7 +118,7 @@ function DiscountPage() {
                   placeholder="0"
                   min={0}
                   max={100}
-                  step={1}
+                  step="0.01"
                   {...register("deliveryValue", {
                     required: currentLanguage.form_fill_message,
                     min: { value: 0, message: "Min 0" },
@@ -140,7 +140,7 @@ function DiscountPage() {
                   placeholder="0"
                   min={0}
                   max={100}
-                  step={1}
+                  step="0.01"
                   {...register("pickupValue", {
                     required: currentLanguage.form_fill_message,
                     min: { value: 0, message: "Min 0" },

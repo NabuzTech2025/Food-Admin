@@ -29,13 +29,15 @@ import SellGiftCardDialog from "@/components/Forms/GiftCards/SellGiftCardDialog"
 import GiftCardDetailDialog from "@/components/Forms/GiftCards/GiftCardDetailDialog";
 import DealDialog from "@/components/Forms/GiftCards/DealDialog";
 import { useAdminStore } from "@/context/store/useAdminStore";
-import { useVoucherStatus } from "@/hooks/useOffers";
+import { Switch } from "@/components/ui/switch";
 import {
   useGiftCardDeals,
   useGiftCardList,
   useGiftCardSales,
+  useGiftCardSellStatus,
   useLookupGiftCard,
   useResendGiftCardSale,
+  useSetGiftCardSellStatus,
 } from "@/hooks/useGiftCards";
 import type {
   GiftCardDeal,
@@ -686,10 +688,22 @@ function GiftCardsPage({ view = "cards" }: { view?: View }) {
 
   const [selling, setSelling] = useState(false);
   const [openCard, setOpenCard] = useState<string | null>(null);
-  const { data: voucherStatus } = useVoucherStatus(storeId);
-  // Already-sold Gutscheine keep working when the switch is off; only new
-  // sales stop.
-  const sellsGiftCards = voucherStatus?.vouchers_enabled ?? true;
+  const { data: sellStatus } = useGiftCardSellStatus(storeId);
+  const { mutate: setSellStatus, isPending: switching } =
+    useSetGiftCardSellStatus(storeId);
+  // Selling needs the Gutschein switch AND the voucher switch. Already-sold
+  // Gutscheine keep working (pay, lookup, adjust, void, PDF) either way.
+  const sellsGiftCards = sellStatus?.selling ?? false;
+
+  const toggleSelling = (enabled: boolean) =>
+    setSellStatus(enabled, {
+      onSuccess: () =>
+        toast.success(
+          enabled ? "Gutscheine verkaufen: an" : "Gutscheine verkaufen: aus",
+        ),
+      onError: (err) =>
+        toast.error(offerErrorMessage(err, "Failed to change the switch")),
+    });
 
   return (
     <div key={storeId} className="space-y-4">
@@ -700,18 +714,34 @@ function GiftCardsPage({ view = "cards" }: { view?: View }) {
             Prepaid money, €5–€500, valid 3 years (to 31 Dec), only at this
             restaurant.
           </p>
-          {!sellsGiftCards && (
+          {sellStatus?.enabled && !sellStatus.vouchers_on && (
             <p className="text-xs text-amber-700">
-              The voucher switch (Offers &amp; Codes) is off — no new
-              Gutscheine can be sold. Sold ones keep working.
+              Bitte zuerst Rabatte/Gutscheine (Voucher) aktivieren
+            </p>
+          )}
+          {sellStatus && !sellsGiftCards && (
+            <p className="text-xs text-neutral-500">
+              No new Gutscheine can be sold right now. Sold ones keep working.
             </p>
           )}
         </div>
-        {canEdit && (
-          <Button disabled={!sellsGiftCards} onClick={() => setSelling(true)}>
-            <Plus size={16} /> Sell Gutschein
-          </Button>
-        )}
+        <div className="flex items-center gap-4">
+          {sellStatus && (
+            <label className="flex items-center gap-2 text-sm text-neutral-700">
+              Gutscheine verkaufen
+              <Switch
+                checked={sellStatus.enabled}
+                disabled={!canEdit || switching}
+                onCheckedChange={toggleSelling}
+              />
+            </label>
+          )}
+          {canEdit && sellsGiftCards && (
+            <Button onClick={() => setSelling(true)}>
+              <Plus size={16} /> Sell Gutschein
+            </Button>
+          )}
+        </div>
       </div>
 
       {view === "cards" ? (
