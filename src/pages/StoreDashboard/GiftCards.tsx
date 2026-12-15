@@ -736,9 +736,9 @@ function GiftCardsPage({ view = "cards" }: { view?: View }) {
               />
             </label>
           )}
-          {canEdit && sellsGiftCards && (
+          {canEdit && sellsGiftCards && view !== "cards" && (
             <Button onClick={() => setSelling(true)}>
-              <Plus size={16} /> Sell Gutschein
+              <Plus size={16} /> Sell Gutschein Directly
             </Button>
           )}
         </div>
