@@ -26,6 +26,7 @@ import { useAdminStore } from "@/context/store/useAdminStore";
 import { useInfiniteCustomers } from "@/hooks/useCustomer";
 import type { Customer, CustomerOrder } from "@/api/customer";
 import { getOrderDetail } from "@/api/customer";
+import { orderTotal } from "@/utils/orderTotal";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -115,6 +116,7 @@ const OrderDetailModal = ({
   const d = orderDetail;
   const orderStatus = d ? ORDER_STATUS_MAP[d.order_status] : null;
   const approvalStatus = d ? APPROVAL_STATUS_MAP[d.approval_status] : null;
+  const total = d ? orderTotal(d) : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -286,25 +288,33 @@ const OrderDetailModal = ({
               )}
 
               {/* ── Invoice / Payment Summary ── */}
-              {d.invoice && (
+              {(d.invoice || d.payment) && (
                 <div className="bg-gradient-to-br from-neutral-50 to-neutral-100/50 rounded-xl p-4 border border-neutral-200">
                   <h4 className="text-sm font-bold text-neutral-700 mb-3 flex items-center gap-2">
                     <CreditCard size={14} />
                     Payment Summary
                   </h4>
                   <div className="space-y-2 text-sm">
-                    <div className="flex justify-between text-neutral-600">
-                      <span>Subtotal</span>
-                      <span>
-                        €
-                        {(
-                          Number(d.invoice.total_amount) -
-                          Number(d.invoice.delivery_fee) +
-                          Number(d.invoice.discount_amount)
-                        ).toFixed(2)}
+                    <div className="flex justify-between gap-4 text-neutral-600">
+                      <span className="shrink-0">Invoice Number</span>
+                      <span className="text-right break-all">
+                        {d.invoice?.invoice_number || "-"}
                       </span>
                     </div>
-                    {d.invoice.delivery_fee > 0 && (
+                    {d.invoice && (
+                      <div className="flex justify-between text-neutral-600">
+                        <span>Subtotal</span>
+                        <span>
+                          €
+                          {(
+                            Number(d.invoice.total_amount) -
+                            Number(d.invoice.delivery_fee) +
+                            Number(d.invoice.discount_amount)
+                          ).toFixed(2)}
+                        </span>
+                      </div>
+                    )}
+                    {d.invoice?.delivery_fee > 0 && (
                       <div className="flex justify-between text-neutral-600">
                         <span>Delivery Fee</span>
                         <span>
@@ -312,7 +322,7 @@ const OrderDetailModal = ({
                         </span>
                       </div>
                     )}
-                    {d.invoice.discount_amount > 0 && (
+                    {d.invoice?.discount_amount > 0 && (
                       <div className="flex justify-between text-green-600">
                         <span>
                           Discount {d.discount?.code && `(${d.discount.code})`}
@@ -323,13 +333,15 @@ const OrderDetailModal = ({
                       </div>
                     )}
                     <div className="border-t border-neutral-200 pt-2 flex justify-between font-bold text-neutral-800 text-base">
-                      <span>Total</span>
-                      <span>€{Number(d.invoice.total_amount).toFixed(2)}</span>
+                      <span>Total Amount</span>
+                      <span>
+                        {total != null ? `€${total.toFixed(2)}` : "-"}
+                      </span>
                     </div>
                     {d.payment && (
                       <div className="flex justify-between text-xs text-neutral-500 pt-1">
                         <span>
-                          Paid via{" "}
+                          {d.payment.paid_at ? "Paid via" : "Payment method:"}{" "}
                           <span className="capitalize font-medium">
                             {d.payment.payment_method}
                           </span>
@@ -337,9 +349,6 @@ const OrderDetailModal = ({
                         <span>{formatDate(d.payment.paid_at)}</span>
                       </div>
                     )}
-                    <p className="text-xs text-neutral-400 pt-1">
-                      Invoice: {d.invoice.invoice_number}
-                    </p>
                   </div>
                 </div>
               )}

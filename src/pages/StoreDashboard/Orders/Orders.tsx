@@ -30,6 +30,7 @@ import { useAdminStore } from "@/context/store/useAdminStore";
 import { useGetOrders } from "@/hooks/useOrder";
 import type { Order } from "@/api/order";
 import { currentCurrency } from "@/utils/helper/currency_type";
+import { orderTotal } from "@/utils/orderTotal";
 import delivery_icon from "@/assets/delivery-icon.svg";
 import pickup_icon from "@/assets/pickup-icon.svg";
 
@@ -41,24 +42,6 @@ export const ORDER_STATUS_MAP: Record<
   1: { label: "Pending", className: "bg-yellow-100 text-yellow-700" },
   2: { label: "Accepted", className: "bg-green-100 text-green-700" },
   3: { label: "Declined", className: "bg-red-100 text-red-700" },
-};
-
-// ─── Gutschein (gift card) part of an order ──────────────────────
-// payment.amount is only the card/cash part. Released Gutschein money went
-// back to the card, so it is no longer part of the payment.
-const giftCardCounts = (order: Order) =>
-  !!order.gift_card_payment &&
-  order.gift_card_payment.status !== "released" &&
-  order.gift_card_payment.amount > 0;
-
-/** Order total: the invoice when it exists, else card/cash + Gutschein. */
-const orderTotal = (order: Order): number | null => {
-  if (order.invoice?.total_amount != null) return order.invoice.total_amount;
-  if (order.payment?.amount == null) return null;
-  return (
-    order.payment.amount +
-    (giftCardCounts(order) ? order.gift_card_payment!.amount : 0)
-  );
 };
 
 const paymentMethodLabel =(method: string | null | undefined) =>
@@ -127,11 +110,9 @@ export function OrderDetailModal({
           <p className="text-lg font-bold text-neutral-800">
             Order Number # {order.order_number}
           </p>
-          {order.invoice && (
-            <p className="text-base text-neutral-500 break-all">
-              Invoice number: {order.invoice.invoice_number}
-            </p>
-          )}
+          <p className="text-base text-neutral-500 break-all">
+            Invoice number: {order.invoice?.invoice_number || "-"}
+          </p>
           <p className="text-base text-neutral-500">
             Date: {format(new Date(order.created_at), "dd-MM-yyyy HH:mm")}
           </p>
@@ -305,11 +286,9 @@ export function OrderDetailModal({
 
         {/* Payment Info */}
         <div className="border-b border-dashed border-border pb-3 space-y-0.5">
-          {order.invoice && (
-            <p className="text-base text-neutral-500 break-all">
-              Invoice number: {order.invoice.invoice_number}
-            </p>
-          )}
+          <p className="text-base text-neutral-500 break-all">
+            Invoice number: {order.invoice?.invoice_number || "-"}
+          </p>
           <p className="text-base text-neutral-600">
             Payment method: {paymentMethodLabel(order.payment?.payment_method)}
           </p>
