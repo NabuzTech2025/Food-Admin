@@ -26,7 +26,8 @@ import type { Order } from "@/api/order";
 
 import StatCard from "../../../components/SuperAdmin/DashBoard/StatCard";
 import AllStoresPanel from "../../../components/SuperAdmin/DashBoard/AllStoresPanel";
-import { OrderCard, OrderDetailModal } from "@/pages/StoreDashboard/Orders/Orders";
+import { OrderCard } from "@/pages/StoreDashboard/Orders/Orders";
+import { OrderDetailModal } from "@/pages/StoreDashboard/Orders/OrderDetailModal";
 
 // ─── Skeleton shapes matching each real component ────────────────────────────
 

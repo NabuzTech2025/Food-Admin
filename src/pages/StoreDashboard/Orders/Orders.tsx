@@ -10,7 +10,6 @@ import {
   User,
   Store,
 } from "lucide-react";
-import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -20,17 +19,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { useAdminStore } from "@/context/store/useAdminStore";
 import { useGetOrders } from "@/hooks/useOrder";
 import type { Order } from "@/api/order";
 import { currentCurrency } from "@/utils/helper/currency_type";
 import { orderTotal } from "@/utils/orderTotal";
+import { OrderDetailModal } from "./OrderDetailModal";
 import delivery_icon from "@/assets/delivery-icon.svg";
 import pickup_icon from "@/assets/pickup-icon.svg";
 
@@ -43,301 +37,6 @@ export const ORDER_STATUS_MAP: Record<
   2: { label: "Accepted", className: "bg-green-100 text-green-700" },
   3: { label: "Declined", className: "bg-red-100 text-red-700" },
 };
-
-const paymentMethodLabel =(method: string | null | undefined) =>
-  method?.toLowerCase() === "gutschein"
-    ? "Gutschein (fully paid)"
-    : (method ?? "-");
-
-const GIFT_CARD_STATUS_NOTE: Record<string, string> = {
-  held: "reserved",
-  redeemed: "taken",
-  released: "given back",
-  refunded: "booked back",
-  expired: "Gutschein: bitte prüfen",
-  no_refund: "Gutschein: bitte prüfen",
-};
-
-// ─── Order Detail Modal ───────────────────────────────────────────
-export function OrderDetailModal({
-  order,
-  open,
-  onClose,
-}: {
-  order: Order | null;
-  open: boolean;
-  onClose: () => void;
-}) {
-  if (!order) return null;
-
-  const customerName =
-    order.shipping_address?.customer_name ||
-    order.guest_shipping_json?.customer_name ||
-    order.user?.username ||
-    "Guest";
-
-  const phone =
-    order.shipping_address?.phone || order.guest_shipping_json?.phone || "-";
-
-  const email = order.guest_shipping_json?.email || order.user?.username || "-";
-
-  const approvalStatus =
-    order.approval_status === 2
-      ? { label: "Accepted", className: "border-green-500 text-green-600" }
-      : order.approval_status === 3
-        ? { label: "Decline", className: "border-red-500 text-red-600" }
-        : { label: "Pending", className: "border-yellow-500 text-yellow-600" };
-
-  const items = order.items ?? [];
-  const vatSummary = order.brutto_netto_summary ?? [];
-
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) onClose();
-      }}
-    >
-      <DialogContent className="sm:max-w-lg md:max-w-xl mx-4 sm:mx-auto rounded-xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-center text-xl font-bold text-neutral-800">
-            Order Details
-          </DialogTitle>
-        </DialogHeader>
-
-        {/* Invoice Header */}
-        <div className="text-center space-y-0.5 border-b border-dashed border-border pb-3">
-          <p className="text-lg font-bold text-neutral-800">
-            Order Number # {order.order_number}
-          </p>
-          <p className="text-base text-neutral-500 break-all">
-            Invoice number: {order.invoice?.invoice_number || "-"}
-          </p>
-          <p className="text-base text-neutral-500">
-            Date: {format(new Date(order.created_at), "dd-MM-yyyy HH:mm")}
-          </p>
-          {order.delivery_time && (
-            <p className="text-base text-neutral-500">
-              Delivery Time:{" "}
-              {format(new Date(order.delivery_time), "dd-MM-yyyy HH:mm")}
-            </p>
-          )}
-        </div>
-
-        {/* Customer Info */}
-        <div className="border-b border-dashed border-border pb-3 space-y-0.5">
-          <p className="text-base text-neutral-600">
-            <span className="font-medium">Customer:</span> {customerName}
-          </p>
-          <p className="text-base text-neutral-600">
-            <span className="font-medium">Phone:</span> {phone}
-          </p>
-          <p className="text-base text-neutral-600">
-            <span className="font-medium">Email:</span> {email}
-          </p>
-        </div>
-
-        {/* Order Note */}
-        {order.note && order.note.trim() && (
-          <div className="border-b border-dashed border-border pb-3">
-            <p className="text-base text-neutral-600">
-              <span className="font-medium">Note:</span>{" "}
-              <span className="whitespace-pre-line italic text-neutral-500">
-                {order.note}
-              </span>
-            </p>
-          </div>
-        )}
-
-        {/* Items */}
-        <div className="border-b border-dashed border-border pb-3 space-y-2">
-          {items.map((item) => (
-            <div key={item.id}>
-              <div className="flex justify-between items-start">
-                <span className="text-base font-semibold text-neutral-800">
-                  {item.quantity}X {item.product_name} [
-                  {item.unit_price.toFixed(2)}]
-                </span>
-                <span className="text-base font-semibold text-neutral-800">
-                  {currentCurrency.symbol}{" "}
-                  {(
-                    (item.unit_price +
-                      (item.toppings?.reduce((sum, t) => sum + t.price, 0) ??
-                        0)) *
-                    item.quantity
-                  ).toFixed(2)}
-                </span>
-              </div>
-              {(item.toppings?.length ?? 0) > 0 && (
-                <div className="ml-3 mt-0.5 space-y-0.5">
-                  {item.toppings!.map((t) => (
-                    <p
-                      key={t.topping_id}
-                      className="text-base text-neutral-400"
-                    >
-                      {item.quantity} × {t.name} [{t.price.toFixed(2)}]
-                    </p>
-                  ))}
-                </div>
-              )}
-              {item.note && (
-                <p className="text-base text-neutral-400 italic ml-3">
-                  Note: {item.note}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Totals */}
-        <div className="border-b border-dashed border-border pb-3 space-y-1">
-          {/* Subtotal */}
-          <div className="flex justify-between text-base text-neutral-600">
-            <span>Subtotal</span>
-            <span>
-              {items
-                .reduce(
-                  (acc, i) =>
-                    acc +
-                    (i.unit_price +
-                      (i.toppings?.reduce((sum, t) => sum + t.price, 0) ?? 0)) *
-                      i.quantity,
-                  0,
-                )
-                .toFixed(2)}
-            </span>
-          </div>
-
-          {/* Discount */}
-          {order.invoice?.discount_amount !== undefined &&
-            order.invoice.discount_amount > 0 && (
-              <div className="flex justify-between text-base text-neutral-600">
-                <span>Discount</span>
-                <span className="text-red-500">
-                  -{order.invoice.discount_amount.toFixed(2)}
-                </span>
-              </div>
-            )}
-
-          {/* Delivery Fee */}
-          {order.invoice?.delivery_fee !== undefined &&
-            order.invoice.delivery_fee > 0 && (
-              <div className="flex justify-between text-base text-neutral-600">
-                <span>Delivery Fee</span>
-                <span className="text-green-700">
-                  +{order.invoice.delivery_fee.toFixed(2)}
-                </span>
-              </div>
-            )}
-
-          {/* Grand Total */}
-          <div className="flex justify-between text-lg font-bold text-neutral-800 pt-1">
-            <span>Grand Total</span>
-            <span>
-              {currentCurrency.symbol}
-              {orderTotal(order)?.toFixed(2) ?? "-"}
-            </span>
-          </div>
-
-          {/* Gutschein part — the card/cash part is only the rest */}
-          {order.gift_card_payment && (
-            <>
-              <div
-                className={`flex justify-between text-base ${
-                  order.gift_card_payment.status === "released"
-                    ? "text-neutral-400 line-through"
-                    : "text-neutral-600"
-                }`}
-              >
-                <span>
-                  Gutschein (…{order.gift_card_payment.code_last4})
-                  <span className="ml-1 text-xs">
-                    {GIFT_CARD_STATUS_NOTE[order.gift_card_payment.status] ??
-                      order.gift_card_payment.status}
-                  </span>
-                </span>
-                <span className="text-red-500">
-                  -{order.gift_card_payment.amount.toFixed(2)}
-                </span>
-              </div>
-              {(order.gift_card_payment.status === "expired" ||
-                order.gift_card_payment.status === "no_refund") && (
-                <p className="text-sm font-semibold text-amber-700">
-                  Gutschein: bitte prüfen
-                </p>
-              )}
-              {order.payment &&
-                order.payment.payment_method?.toLowerCase() !== "gutschein" && (
-                  <div className="flex justify-between text-base font-semibold text-neutral-800">
-                    <span>
-                      {order.payment.payment_method?.toLowerCase() === "cash"
-                        ? "Bar zu kassieren"
-                        : `Paid by ${order.payment.payment_method}`}
-                    </span>
-                    <span>
-                      {currentCurrency.symbol}
-                      {order.payment.amount.toFixed(2)}
-                    </span>
-                  </div>
-                )}
-            </>
-          )}
-        </div>
-
-        {/* Payment Info */}
-        <div className="border-b border-dashed border-border pb-3 space-y-0.5">
-          <p className="text-base text-neutral-500 break-all">
-            Invoice number: {order.invoice?.invoice_number || "-"}
-          </p>
-          <p className="text-base text-neutral-600">
-            Payment method: {paymentMethodLabel(order.payment?.payment_method)}
-          </p>
-          {order.payment?.paid_at && (
-            <p className="text-base text-neutral-600">
-              Paid:{" "}
-              {format(new Date(order.payment.paid_at), "dd-MM-yyyy HH:mm")}
-            </p>
-          )}
-          <p className="text-base text-neutral-600">
-            Coupon Applied: {order.coupon_code ?? "null"}
-          </p>
-        </div>
-
-        {/* VAT Table */}
-        {vatSummary.length > 0 && (
-          <div className="pb-3">
-            <div className="grid grid-cols-4 text-base font-semibold text-neutral-600 mb-1">
-              <span>VAT Rate</span>
-              <span className="text-center">Gross</span>
-              <span className="text-center">Net</span>
-              <span className="text-right">VAT</span>
-            </div>
-            {vatSummary.map((b, i) => (
-              <div
-                key={i}
-                className="grid grid-cols-4 text-base text-neutral-500"
-              >
-                <span>{b.tax_rate} %</span>
-                <span className="text-center">{b.brutto.toFixed(2)}</span>
-                <span className="text-center">{b.netto.toFixed(2)}</span>
-                <span className="text-right">{b.tax_amount.toFixed(2)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Status Button */}
-        <div className="flex justify-center pt-1">
-          <button
-            className={`border-2 rounded-full px-8 py-2 text-sm font-semibold ${approvalStatus.className}`}
-          >
-            Status: {approvalStatus.label}
-          </button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 // ─── Order Card ───────────────────────────────────────────────────
 export function OrderCard({
@@ -504,8 +203,6 @@ function OrderPage() {
 
   return (
     <div className="space-y-4">
-      <Toaster />
-
       <div className="bg-white rounded-xl border border-border shadow-sm">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-5 py-4 border-b border-border">

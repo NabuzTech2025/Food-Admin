@@ -32,6 +32,17 @@ export interface GiftCardPayment {
   status: GiftCardPaymentStatus;
 }
 
+/** IP check done by the backend when the order was placed. */
+export interface OrderRisk {
+  ip_address: string | null;
+  country_code: string | null;
+  country: string | null;
+  city: string | null;
+  score: number; // 0-100
+  level: string; // "green" = no risk
+  reasons: unknown[] | null;
+}
+
 export interface Order {
   id: number;
   order_number: number;
@@ -80,6 +91,7 @@ export interface Order {
   } | null;
   /** Part paid with a Gutschein (euros). null = no Gutschein. */
   gift_card_payment?: GiftCardPayment | null;
+  risk?: OrderRisk | null;
   shipping_address: {
     id: number;
     type: string;
@@ -162,6 +174,19 @@ export const getAdminOrders = async ({
   } catch (error) {
     console.error("Get Admin Orders Error:", error);
 
+    throw error;
+  }
+};
+
+/** Sends the order to the store's own receipt printer. */
+export const printOrder = async (payload: {
+  order_id: number;
+  store_id: number;
+}): Promise<void> => {
+  try {
+    await axiosInstance.post("orders/printorder", payload);
+  } catch (error) {
+    console.error("Print Order Error:", error);
     throw error;
   }
 };
