@@ -23,6 +23,7 @@ import {
   ListOrdered,
   CreditCard,
   Clock,
+  CalendarOff,
   MonitorSmartphone,
   Store,
 } from "lucide-react";
@@ -188,6 +189,11 @@ function AdminLayout() {
             name: "Store Timing",
             icon: Clock,
             link: "/store-timing",
+          },
+          {
+            name: "Holidays",
+            icon: CalendarOff,
+            link: "/holidays",
           },
           {
             name: "Store Settings",

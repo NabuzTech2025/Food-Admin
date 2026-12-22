@@ -22,6 +22,7 @@ import {
   Gift,
   LayoutGrid,
   Clock,
+  CalendarOff,
   MapPin,
   Map,
   Truck,
@@ -149,6 +150,12 @@ function StoreLayout() {
       name: "Store Timing",
       icon: Clock,
       link: `${base}/store-timing`,
+      section: "Operations",
+    },
+    {
+      name: "Holidays",
+      icon: CalendarOff,
+      link: `${base}/holidays`,
       section: "Operations",
     },
     {

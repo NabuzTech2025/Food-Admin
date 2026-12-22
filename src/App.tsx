@@ -38,6 +38,7 @@ import AddAllergy from "./pages/StoreDashboard/Allergy/Add-Allergy";
 import ItemAllergy from "./pages/StoreDashboard/Allergy/Item-Allergy";
 import Categories from "./pages/StoreDashboard/Categories";
 import StoreTiming from "./pages/StoreDashboard/storeTiming";
+import Holidays from "./pages/StoreDashboard/Holidays";
 import Discount from "./pages/StoreDashboard/Discount";
 import PostCode from "./pages/StoreDashboard/PostCode";
 import Inventory from "./pages/StoreDashboard/Inventory";
@@ -158,6 +159,7 @@ function App() {
                 <Route path="allergy/item-allergy" element={<ItemAllergy />} />
                 <Route path="category" element={<Categories />} />
                 <Route path="store-timing" element={<StoreTiming />} />
+                <Route path="holidays" element={<Holidays />} />
                 <Route path="store-settings" element={<StoreSetting />} />
                 <Route path="theme-palette" element={<ThemePalette />} />
                 <Route path="announcements" element={<Announcements />} />
@@ -234,6 +236,7 @@ function App() {
                 <Route path="gift-cards/deals" element={<GiftCards view="deals" />} />
                 <Route path="category" element={<Categories />} />
                 <Route path="store-timing" element={<StoreTiming />} />
+                <Route path="holidays" element={<Holidays />} />
                 <Route path="discount" element={<Discount />} />
                 <Route path="postcode" element={<PostCode />} />
                 <Route path="delivery-zone" element={<DeliveryZone />} />
