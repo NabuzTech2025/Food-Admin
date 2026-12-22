@@ -107,8 +107,16 @@ const flagEmoji = (code: string | null | undefined) =>
     : "";
 
 // ─── Building blocks ──────────────────────────────────────────────
-const Card = ({ children }: { children: ReactNode }) => (
-  <section className="rounded-3xl bg-white p-4 shadow-sm">{children}</section>
+const Card = ({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) => (
+  <section className={`rounded-3xl bg-white p-4 shadow-sm md:p-5 ${className}`}>
+    {children}
+  </section>
 );
 
 const CardTitle = ({
@@ -202,7 +210,7 @@ function RiskCard({ risk }: { risk: OrderRisk }) {
 
   return (
     <section
-      className={`overflow-hidden rounded-3xl border bg-white shadow-sm ${tone.border}`}
+      className={`order-6 overflow-hidden rounded-3xl border bg-white shadow-sm ${tone.border}`}
     >
       <div className={`space-y-3 p-4 ${tone.head}`}>
         <h3 className="flex items-center gap-2 text-base font-semibold">
@@ -296,7 +304,7 @@ function OrderDetailBody({ order }: { order: Order }) {
 
   return (
     <>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-4 [scrollbar-width:thin] md:px-6 md:pb-6">
         {/* Summary */}
         <section className="rounded-3xl bg-gradient-to-br from-violet-600 to-blue-500 p-4 text-white shadow-md">
           <div className="flex items-center justify-between">
@@ -309,210 +317,231 @@ function OrderDetailBody({ order }: { order: Order }) {
               <StatusIcon size={14} /> {status.label}
             </span>
           </div>
-          <p className="mt-3 text-3xl font-bold">#{order.order_number}</p>
-          <p className="text-sm text-white/85 [overflow-wrap:anywhere]">
-            Invoice number: {order.invoice?.invoice_number || "-"}
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <TimeTile icon={CalendarDays} label="Date" value={order.created_at} />
-            <TimeTile
-              icon={Clock}
-              label={type?.timeLabel ?? "Time"}
-              value={order.delivery_time}
-            />
-          </div>
-          <div className="mt-4 flex items-end justify-between gap-3 border-t border-white/25 pt-3">
-            <div>
-              <p className="text-sm text-white/85">Grand Total</p>
-              <p className="text-3xl font-bold">{withCurrency(total)}</p>
+          {/* Stacked on phones, one row on desktop */}
+          <div className="mt-3 md:mt-4 md:flex md:items-center md:gap-6">
+            <div className="min-w-0 md:flex-1">
+              <p className="text-3xl font-bold md:text-4xl">
+                #{order.order_number}
+              </p>
+              <p className="text-sm text-white/85 [overflow-wrap:anywhere]">
+                Invoice number: {order.invoice?.invoice_number || "-"}
+              </p>
             </div>
-            {method && (
-              <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold capitalize text-slate-800">
-                <MethodIcon size={15} className="text-green-600" /> {method}
-              </span>
-            )}
+            <div className="mt-3 grid grid-cols-2 gap-3 md:mt-0 md:w-80">
+              <TimeTile
+                icon={CalendarDays}
+                label="Date"
+                value={order.created_at}
+              />
+              <TimeTile
+                icon={Clock}
+                label={type?.timeLabel ?? "Time"}
+                value={order.delivery_time}
+              />
+            </div>
+            <div className="mt-4 flex items-end justify-between gap-3 border-t border-white/25 pt-3 md:mt-0 md:flex-col md:justify-center md:gap-2 md:border-l md:border-t-0 md:py-1 md:pl-6">
+              <div className="md:text-right">
+                <p className="text-sm text-white/85">Grand Total</p>
+                <p className="whitespace-nowrap text-3xl font-bold">
+                  {withCurrency(total)}
+                </p>
+              </div>
+              {method && (
+                <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold capitalize text-slate-800">
+                  <MethodIcon size={15} className="text-green-600" /> {method}
+                </span>
+              )}
+            </div>
           </div>
         </section>
 
-        {/* Customer */}
-        <Card>
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-100 text-lg font-semibold text-violet-600">
-              {customerName.charAt(0).toUpperCase()}
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-slate-500">Customer</p>
-              <p className="text-lg font-semibold text-slate-800 [overflow-wrap:anywhere]">
-                {customerName}
-              </p>
-            </div>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <ContactTile
-              icon={Phone}
-              label="Phone"
-              value={phone}
-              href={phone ? `tel:${phone}` : null}
-            />
-            <ContactTile
-              icon={Mail}
-              label="Email"
-              value={email}
-              href={email?.includes("@") ? `mailto:${email}` : null}
-            />
-          </div>
-          {order.order_type === 1 && address?.line1 && (
-            <p className="mt-3 flex items-start gap-2 text-sm text-slate-600">
-              <MapPin size={16} className="mt-0.5 shrink-0 text-violet-500" />
-              {[
-                address.line1,
-                [address.zip, address.city].filter(Boolean).join(" "),
-                address.country,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-            </p>
-          )}
-        </Card>
+        {/* Two columns on desktop. On phones the wrappers disappear and the
+            order-* classes put the cards in reading order. */}
+        <div className="flex flex-col gap-4 md:grid md:grid-cols-5 md:items-start">
+          <div className="contents md:col-span-3 md:flex md:flex-col md:gap-4">
+            {/* Note */}
+            {order.note?.trim() && (
+              <Card className="order-2">
+                <CardTitle icon={StickyNote}>Note</CardTitle>
+                <p className="whitespace-pre-line text-sm text-slate-600">
+                  {order.note}
+                </p>
+              </Card>
+            )}
 
-        {/* Note */}
-        {order.note?.trim() && (
-          <Card>
-            <CardTitle icon={StickyNote}>Note</CardTitle>
-            <p className="whitespace-pre-line text-sm text-slate-600">
-              {order.note}
-            </p>
-          </Card>
-        )}
-
-        {/* Items */}
-        <Card>
-          <CardTitle icon={Utensils}>
-            Order
-            <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs text-violet-600">
-              {items.length}
-            </span>
-          </CardTitle>
-          <div className="space-y-3">
-            {items.map((item) => (
-              <div key={item.id} className="flex gap-3">
-                <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 px-1 text-sm font-semibold text-violet-600">
-                  {item.quantity}×
+            {/* Items */}
+            <Card className="order-3">
+              <CardTitle icon={Utensils}>
+                Order
+                <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs text-violet-600">
+                  {items.length}
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-slate-800">
-                    {item.product_name}
-                  </p>
-                  {item.variant_name && (
-                    <p className="text-sm text-slate-500">{item.variant_name}</p>
-                  )}
-                  {item.toppings?.map((t) => (
-                    <p key={t.topping_id} className="text-sm text-slate-500">
-                      + {t.name} [{money(t.price)}]
-                    </p>
-                  ))}
-                  {item.note && (
-                    <p className="text-sm italic text-slate-500">
-                      Note: {item.note}
-                    </p>
+              </CardTitle>
+              <div className="space-y-3">
+                {items.map((item) => (
+                  <div key={item.id} className="flex gap-3">
+                    <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 px-1 text-sm font-semibold text-violet-600">
+                      {item.quantity}×
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-slate-800">
+                        {item.product_name}
+                      </p>
+                      {item.variant_name && (
+                        <p className="text-sm text-slate-500">{item.variant_name}</p>
+                      )}
+                      {item.toppings?.map((t) => (
+                        <p key={t.topping_id} className="text-sm text-slate-500">
+                          + {t.name} [{money(t.price)}]
+                        </p>
+                      ))}
+                      {item.note && (
+                        <p className="text-sm italic text-slate-500">
+                          Note: {item.note}
+                        </p>
+                      )}
+                    </div>
+                    <span className="shrink-0 font-medium text-slate-800">
+                      {withCurrency(itemTotal(item))}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            {/* Totals */}
+            <Card className="order-4">
+              <div className="space-y-2">
+                <Row label="Subtotal">
+                  {money(items.reduce((sum, item) => sum + itemTotal(item), 0))}
+                </Row>
+                {discount > 0 && (
+                  <Row label="Discount">
+                    <span className="text-red-500">-{money(discount)}</span>
+                  </Row>
+                )}
+                {deliveryFee > 0 && (
+                  <Row label="Delivery Fee">+{money(deliveryFee)}</Row>
+                )}
+              </div>
+              <div className="mt-3 flex justify-between gap-3 border-t border-slate-100 pt-3 text-xl font-bold text-green-600">
+                <span>Grand Total</span>
+                <span>{withCurrency(total)}</span>
+              </div>
+              {/* Gutschein part — the card/cash part is only the rest */}
+              {gift && (
+                <div className="mt-3 space-y-2">
+                  <div className={gift.status === "released" ? "line-through" : ""}>
+                    <Row
+                      label={`Gutschein (…${gift.code_last4}) ${GIFT_CARD_STATUS_NOTE[gift.status] ?? gift.status}`}
+                    >
+                      <span className="text-red-500">-{money(gift.amount)}</span>
+                    </Row>
+                  </div>
+                  {order.payment && method?.toLowerCase() !== "gutschein" && (
+                    <Row label={isCash ? "Bar zu kassieren" : `Paid by ${method}`}>
+                      {withCurrency(order.payment.amount)}
+                    </Row>
                   )}
                 </div>
-                <span className="shrink-0 font-medium text-slate-800">
-                  {withCurrency(itemTotal(item))}
-                </span>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        {/* Totals */}
-        <Card>
-          <div className="space-y-2">
-            <Row label="Subtotal">
-              {money(items.reduce((sum, item) => sum + itemTotal(item), 0))}
-            </Row>
-            {discount > 0 && (
-              <Row label="Discount">
-                <span className="text-red-500">-{money(discount)}</span>
-              </Row>
-            )}
-            {deliveryFee > 0 && (
-              <Row label="Delivery Fee">+{money(deliveryFee)}</Row>
-            )}
-          </div>
-          <div className="mt-3 flex justify-between gap-3 border-t border-slate-100 pt-3 text-xl font-bold text-green-600">
-            <span>Grand Total</span>
-            <span>{withCurrency(total)}</span>
-          </div>
-          {/* Gutschein part — the card/cash part is only the rest */}
-          {gift && (
-            <div className="mt-3 space-y-2">
-              <div className={gift.status === "released" ? "line-through" : ""}>
-                <Row
-                  label={`Gutschein (…${gift.code_last4}) ${GIFT_CARD_STATUS_NOTE[gift.status] ?? gift.status}`}
-                >
-                  <span className="text-red-500">-{money(gift.amount)}</span>
-                </Row>
-              </div>
-              {order.payment && method?.toLowerCase() !== "gutschein" && (
-                <Row label={isCash ? "Bar zu kassieren" : `Paid by ${method}`}>
-                  {withCurrency(order.payment.amount)}
-                </Row>
               )}
-            </div>
-          )}
-        </Card>
+            </Card>
 
-        {/* Payment */}
-        <Card>
-          <CardTitle icon={Wallet}>Payment Methods</CardTitle>
-          <div className="space-y-2">
-            <Row label="Invoice number">
-              {order.invoice?.invoice_number || "-"}
-            </Row>
-            <Row label="Payment method">
-              <span className="capitalize">{paymentMethodLabel(method)}</span>
-            </Row>
-            {order.payment?.paid_at && (
-              <Row label="Paid">
-                {formatDate(order.payment.paid_at, "dd-MM-yyyy HH:mm")}
-              </Row>
-            )}
-            {order.coupon_code && (
-              <Row label="Coupon applied">{order.coupon_code}</Row>
-            )}
+            {/* Payment */}
+            <Card className="order-5">
+              <CardTitle icon={Wallet}>Payment Methods</CardTitle>
+              <div className="space-y-2">
+                <Row label="Invoice number">
+                  {order.invoice?.invoice_number || "-"}
+                </Row>
+                <Row label="Payment method">
+                  <span className="capitalize">{paymentMethodLabel(method)}</span>
+                </Row>
+                {order.payment?.paid_at && (
+                  <Row label="Paid">
+                    {formatDate(order.payment.paid_at, "dd-MM-yyyy HH:mm")}
+                  </Row>
+                )}
+                {order.coupon_code && (
+                  <Row label="Coupon applied">{order.coupon_code}</Row>
+                )}
+              </div>
+              {vatSummary.length > 0 && (
+                <table className="mt-4 w-full text-right text-sm text-slate-700">
+                  <thead className="bg-slate-100 text-xs text-slate-500">
+                    <tr>
+                      <th className="rounded-l-xl p-2 text-left font-medium">
+                        VAT Rate
+                      </th>
+                      <th className="p-2 font-medium">Gross</th>
+                      <th className="p-2 font-medium">Net</th>
+                      <th className="rounded-r-xl p-2 font-medium">VAT</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {vatSummary.map((row) => (
+                      <tr key={row.tax_rate}>
+                        <td className="p-2 text-left">{row.tax_rate} %</td>
+                        <td className="p-2">{money(row.brutto)}</td>
+                        <td className="p-2">{money(row.netto)}</td>
+                        <td className="p-2">{money(row.tax_amount)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Card>
           </div>
-          {vatSummary.length > 0 && (
-            <table className="mt-4 w-full text-right text-sm text-slate-700">
-              <thead className="bg-slate-100 text-xs text-slate-500">
-                <tr>
-                  <th className="rounded-l-xl p-2 text-left font-medium">
-                    VAT Rate
-                  </th>
-                  <th className="p-2 font-medium">Gross</th>
-                  <th className="p-2 font-medium">Net</th>
-                  <th className="rounded-r-xl p-2 font-medium">VAT</th>
-                </tr>
-              </thead>
-              <tbody>
-                {vatSummary.map((row) => (
-                  <tr key={row.tax_rate}>
-                    <td className="p-2 text-left">{row.tax_rate} %</td>
-                    <td className="p-2">{money(row.brutto)}</td>
-                    <td className="p-2">{money(row.netto)}</td>
-                    <td className="p-2">{money(row.tax_amount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </Card>
 
-        {order.risk && <RiskCard risk={order.risk} />}
+          <div className="contents md:col-span-2 md:flex md:flex-col md:gap-4">
+            {/* Customer */}
+            <Card className="order-1">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-100 text-lg font-semibold text-violet-600">
+                  {customerName.charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs text-slate-500">Customer</p>
+                  <p className="text-lg font-semibold text-slate-800 [overflow-wrap:anywhere]">
+                    {customerName}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <ContactTile
+                  icon={Phone}
+                  label="Phone"
+                  value={phone}
+                  href={phone ? `tel:${phone}` : null}
+                />
+                <ContactTile
+                  icon={Mail}
+                  label="Email"
+                  value={email}
+                  href={email?.includes("@") ? `mailto:${email}` : null}
+                />
+              </div>
+              {order.order_type === 1 && address?.line1 && (
+                <p className="mt-3 flex items-start gap-2 text-sm text-slate-600">
+                  <MapPin size={16} className="mt-0.5 shrink-0 text-violet-500" />
+                  {[
+                    address.line1,
+                    [address.zip, address.city].filter(Boolean).join(" "),
+                    address.country,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+              )}
+            </Card>
+
+            {order.risk && <RiskCard risk={order.risk} />}
+          </div>
+        </div>
       </div>
 
-      {/* Status */}
-      <div className="shrink-0 rounded-t-3xl bg-white p-4 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+      {/* Status bar — phones only, desktop shows it in the summary card */}
+      <div className="shrink-0 rounded-t-3xl bg-white p-4 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] md:hidden">
         <div
           className={`flex items-center justify-center gap-2 rounded-2xl py-3 font-semibold ${status.bar}`}
         >
@@ -559,9 +588,9 @@ export function OrderDetailModal({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        className="flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-3xl bg-violet-50 p-0 sm:max-w-md"
+        className="flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-3xl bg-violet-50 p-0 sm:max-w-md md:max-w-[min(64rem,calc(100%-3rem))]"
       >
-        <div className="flex shrink-0 items-center justify-between p-4">
+        <div className="flex shrink-0 items-center justify-between p-4 md:px-6">
           <DialogClose className={headerButton} aria-label="Close">
             <ArrowLeft size={18} />
           </DialogClose>
