@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import StoreSetting from "@/pages/StoreDashboard/StoreSetting";
+import ManualOverrideCard from "@/components/SuperAdmin/ManualOverrideCard";
 
 interface PasswordForm {
   newPassword: string;
@@ -77,6 +78,8 @@ function Settings() {
 
   return (
     <div className="space-y-4">
+      <ManualOverrideCard storeId={store_id} />
+
       <StoreSetting storeId={store_id} roleId={1} />
 
       {/* General Settings */}

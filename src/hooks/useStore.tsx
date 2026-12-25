@@ -3,7 +3,9 @@ import {
   getStoreActive,
   getAllStoresActive,
   setStoreActive,
+  setManualOverride,
   updateStore,
+  type ManualOverridePayload,
   type StoreDetail,
 } from "@/api/store";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,12 +14,16 @@ const STORE_BY_ID_KEY = "store-by-id";
 const STORE_ACTIVE_KEY = "store-active";
 const STORES_ACTIVE_KEY = "stores-active";
 
-export const useGetStore = (storeId?: number | string | null) => {
+/** Pass `fresh` to refetch on mount instead of trusting the 5 minute cache. */
+export const useGetStore = (
+  storeId?: number | string | null,
+  { fresh = false }: { fresh?: boolean } = {},
+) => {
   return useQuery<StoreDetail>({
     queryKey: [STORE_BY_ID_KEY, storeId],
     queryFn: () => getStoreById(storeId!),
     enabled: !!storeId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: fresh ? 0 : 5 * 60 * 1000,
   });
 };
 
@@ -75,5 +81,25 @@ export const useSetStoreActive = () => {
       });
       queryClient.invalidateQueries({ queryKey: [STORES_ACTIVE_KEY] });
     },
+  });
+};
+
+export const useSetManualOverride = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: number | string;
+      payload: ManualOverridePayload;
+    }) => setManualOverride(id, payload),
+    // Awaited so the mutation stays pending until the new value is loaded.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: [STORE_BY_ID_KEY] }),
+        queryClient.invalidateQueries({ queryKey: ["stores"] }),
+      ]),
   });
 };

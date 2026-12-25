@@ -138,6 +138,24 @@ export const setStoreActive = async (
   }
 };
 
+export interface ManualOverridePayload {
+  is_manual_override: boolean;
+  manual_status: "open" | "close" | null;
+}
+
+// Forces the store open/closed regardless of its store hours
+export const setManualOverride = async (
+  storeId: number | string,
+  payload: ManualOverridePayload,
+): Promise<void> => {
+  try {
+    await axiosInstance.patch(`stores/${storeId}/manual-override`, payload);
+  } catch (error) {
+    console.error("Set Manual Override Error:", error);
+    throw error;
+  }
+};
+
 export const updateStore = async (
   storeId: number | string,
   payload: Partial<StoreDetail>,
